@@ -6,11 +6,12 @@ Converts .mov/.mp4 banner animations to GIF. ffmpeg/ffprobe live in `C:\ffmpeg\b
 
 - `video2gif.py`: the single converter script.
   ```
-  python video2gif.py file1.mov [file2.mp4 ...] [--max-kb 1000] [--min-fps 4] [--start S] [--duration S] [--outdir DIR]
+  python video2gif.py file1.mov [file2.mp4 ...] [--max-kb 1000] [--fps N|source] [--colors 256] [--min-fps 4] [--start S] [--duration S] [--outdir DIR]
   ```
-  - No `--max-kb`: matches the source (declared resolution, source fps, 256 colors, no denoise).
-  - With `--max-kb`: searches as described in the priorities below.
-- `video2gif.bat`: drag-and-drop wrapper. It asks for a size limit in KB; leave it blank to match the source.
+  - No `--max-kb`: matches the source (declared resolution, source fps, 256 colors, no denoise); `--fps`/`--colors` override those.
+  - With `--max-kb`: searches as described in the priorities below. `--fps` and `--colors` each lock one setting (omitted = auto); the search lowers only what's on auto.
+  - Never overwrites: an existing `name.gif` gets `name_v2.gif`, `_v3`, ...
+- `video2gif.bat`: drag-and-drop wrapper. It asks for size limit (KB), frame rate (blank = auto, `s` = source, or a number) and colors (blank = auto, or a number).
 
 ## Conversion priorities (user-defined, in order)
 
@@ -19,7 +20,7 @@ Converts .mov/.mp4 banner animations to GIF. ffmpeg/ffprobe live in `C:\ffmpeg\b
 3. **Colors**: keep 256-color palette + bayer dithering as long as possible.
 4. **Frame rate**: the first thing to give up. Tried as source_fps/n (25 → 12.5 → 8.33 → 6.25 …) so frames are evenly spaced and GIF delays are whole centiseconds.
 
-With a limit, the script searches in exactly this order: for each color count (then dither mode), it lowers fps until the GIF fits.
+With a limit, the script searches in exactly this order: for each color count (256, 224, 192, 160, 128, 96, 64, 48, 32; then dither mode), it lowers fps until the GIF fits. It first encodes the lowest fps, and if even that is too big it skips to the next color/dither step (output is saved explicitly on success, since that probe is smaller than the final pick).
 
 ## Odd-resolution edge bug
 

@@ -22,7 +22,11 @@ The GIF is written next to the input as `banner.gif`. There are no Python packag
 
 ## 📖 Usage
 
-**Drag and drop (Windows):** drop one or more videos onto `video2gif.bat`. It asks for a size limit in KB (e.g. `1000` for 1 MB); leave it blank to match the source.
+**Drag and drop (Windows):** drop one or more videos onto `video2gif.bat`. It asks three questions; leave any of them blank for the default:
+
+- **Size limit** in KB (e.g. `1000` for 1 MB). Blank: no limit.
+- **Frame rate**: blank = auto (lowered to fit the limit), `s` = keep the source fps, or a number such as `25`.
+- **Colors**: blank = auto (256, lowered only if needed to fit the limit), or a fixed number 2–256.
 
 **Command line:**
 
@@ -37,6 +41,8 @@ python video2gif.py --max-kb 1000 --start 2 --duration 5 --outdir out file.mov
 | Option | Meaning |
 |---|---|
 | `--max-kb N` | Keep the GIF under N KB. Without it, the GIF matches the source (resolution, fps, 256 colors). |
+| `--fps N` / `--fps source` | Lock the frame rate. With `--max-kb`, colors are lowered to fit instead of fps. |
+| `--colors N` | Lock the palette size, 2–256. With `--max-kb`, fps is lowered to fit instead. Default: auto (256, lowered only if needed). |
 | `--min-fps N` | Lowest frame rate tried before colors are reduced (default 4). |
 | `--start S`, `--duration S` | Trim the input (seconds). |
 | `--outdir DIR` | Where to write the GIFs (default: next to the input). |
@@ -49,6 +55,17 @@ With a size limit, quality is given up in this order:
 2. **File size** must fit the limit.
 3. **Colors** (256 + bayer dithering) are kept as long as possible.
 4. **Frame rate** is lowered first, in even steps (source fps / n: 25 → 12.5 → 8.33 → 6.25 …).
+
+Frame rate and colors are each on auto unless you fix them; with a size limit, whatever is on auto is lowered to fit:
+
+| Frame rate | Colors | What gets lowered |
+|---|---|---|
+| auto | auto | fps first, then colors |
+| fixed | auto | colors (e.g. 50 fps under 20 MB: `--max-kb 19500 --fps source`) |
+| auto | fixed | fps |
+| fixed | fixed | only dithering (rarely enough) |
+
+An existing GIF is never overwritten: the new one is saved as `name_v2.gif`, `name_v3.gif`, …
 
 If the limit can't be reached, the smallest result is saved and the script suggests a shorter `--duration` or a lower `--min-fps`. Check the right/bottom edge of the output when the source has an odd size.
 
