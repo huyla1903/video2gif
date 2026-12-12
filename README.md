@@ -100,3 +100,7 @@ There is no automated test suite yet. Before opening a pull request, convert a s
 ### Submit a pull request
 
 If you'd like to contribute, please fork the repository and open a pull request to the `main` branch.
+
+## License
+
+[MIT](LICENSE)
